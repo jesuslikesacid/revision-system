@@ -40,24 +40,144 @@ def require_auth(f):
 @app.route('/')
 def index():
     html = '''
+    
     <!DOCTYPE html>
-    <html>
+    <html lang="ja">
     <head>
-        <title>随時改定システム</title>
         <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>随時改定システム | Revision System</title>
+        <style>
+            * { margin: 0; padding: 0; box-sizing: border-box; }
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+            }
+            .container {
+                background: white;
+                border-radius: 20px;
+                box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+                max-width: 800px;
+                width: 100%;
+                overflow: hidden;
+            }
+            .header {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                padding: 40px;
+                text-align: center;
+            }
+            .header h1 { font-size: 2em; margin-bottom: 10px; }
+            .header p { opacity: 0.9; font-size: 1.1em; }
+            .content { padding: 40px; }
+            .status {
+                background: #f0f9ff;
+                border-left: 4px solid #0ea5e9;
+                padding: 20px;
+                margin-bottom: 30px;
+                border-radius: 8px;
+            }
+            .status.authenticated {
+                background: #f0fdf4;
+                border-left-color: #22c55e;
+            }
+            .status h2 { color: #0f172a; margin-bottom: 10px; font-size: 1.3em; }
+            .actions {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 15px;
+                margin-top: 20px;
+            }
+            .btn {
+                display: inline-block;
+                padding: 15px 30px;
+                text-decoration: none;
+                border-radius: 10px;
+                font-weight: 600;
+                text-align: center;
+                transition: all 0.3s ease;
+                border: none;
+                cursor: pointer;
+            }
+            .btn-primary {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            }
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+            }
+            .btn-secondary {
+                background: #f1f5f9;
+                color: #475569;
+            }
+            .btn-secondary:hover {
+                background: #e2e8f0;
+                transform: translateY(-2px);
+            }
+            .feature-list {
+                list-style: none;
+                margin-top: 20px;
+            }
+            .feature-list li {
+                padding: 12px 0;
+                border-bottom: 1px solid #e2e8f0;
+                display: flex;
+                align-items: center;
+            }
+            .feature-list li:before {
+                content: "✓";
+                color: #22c55e;
+                font-weight: bold;
+                margin-right: 10px;
+                font-size: 1.2em;
+            }
+        </style>
     </head>
     <body>
-        <h1>随時改定（月額変更届）自動化システム</h1>
-        <p>スマレジ・タイムカードAPIと連携し、月額変更届を自動化します。</p>
-        {% if authenticated %}
-            <p>認証済み</p>
-            <a href="/timecard">タイムカードデータ取得</a> | 
-            <a href="/report">レポート</a> |
-            <a href="/logout">ログアウト</a>
-        {% else %}
-            <a href="/login">ログイン</a>
-        {% endif %}
+        <div class="container">
+            <div class="header">
+                <h1>🔄 随時改定システム</h1>
+                <p>月額変更届の自動化プラットフォーム</p>
+            </div>
+            <div class="content">
+                {% if authenticated %}
+                <div class="status authenticated">
+                    <h2>✓ 認証済み</h2>
+                    <p>スマレジ・タイムカードAPIに接続されています</p>
+                </div>
+                <div class="actions">
+                    <a href="/timecard" class="btn btn-primary">📊 タイムカードデータ取得</a>
+                    <a href="/report" class="btn btn-primary">📈 レポート表示</a>
+                    <a href="/logout" class="btn btn-secondary">🚪 ログアウト</a>
+                </div>
+                {% else %}
+                <div class="status">
+                    <h2>スマレジ認証が必要です</h2>
+                    <p>タイムカードデータにアクセスするには、スマレジアカウントで認証してください。</p>
+                </div>
+                <div class="actions">
+                    <a href="/login" class="btn btn-primary">🔐 スマレジでログイン</a>
+                </div>
+                <ul class="feature-list">
+                    <li>固定賃金変動の自動検知</li>
+                    <li>3ヶ月平均の自動計算</li>
+                    <li>2等級以上の差分チェック</li>
+                    <li>支払基礎日数の確認（17日以上）</li>
+                    <li>月額変更届の自動生成</li>
+                </ul>
+                {% endif %}
+            </div>
+        </div>
     </body>
+    </html>
+    '''</body>
     </html>
     '''
     return render_template_string(html, authenticated='access_token' in session)
